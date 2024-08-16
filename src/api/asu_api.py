@@ -1,5 +1,6 @@
 from utils.my_logger import log
 from typing import Dict, List, Optional, Any
+from utils.speed import lets_wait
 import requests
 
 class AsuApi:
@@ -22,6 +23,7 @@ class AsuApi:
 
         @return Optional[requests.Response]: The response from the server, or None if an error occurred.
         """
+        lets_wait() # Wait before sending the request
         if headers is None:
             headers = {
                 'accept': '*/*',
@@ -93,10 +95,16 @@ class AsuApi:
             'term': term,
             'sl': sl
         }
-        return self._send_request(url=api, params=params)
+        response = self._send_request(url=api, params=params)
+        try:
+            data = response.json()
+            return data
+        except ValueError:
+            log.error("An error occurred while parsing the response JSON data")
+        return None
     
     def get_classes_list(self, term : str, subject : str, catalogNbr : str, searchType : str = 'all', promod : str = 'F',
-                         honors : str = 'F', campusOrOnlineSelection : str = 'A', refine : str = 'Y'):
+                         honors : str = 'F', campusOrOnlineSelection : str = 'A', refine : str = 'Y', scrollId : str = None):
         api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/classes'
         params = {
             'refine' : refine,
@@ -108,5 +116,31 @@ class AsuApi:
             'subject' : subject,
             'term' : term
         }
+        # If scrollId is provided, add it to the params. This is used for pagination
+        if scrollId:
+            params['scrollId'] = scrollId
 
-        return self._send_request(url=api, params=params)
+        response = self._send_request(url=api, params=params)
+        try:
+            data = response.json()
+            return data
+        except ValueError:
+            log.error("An error occurred while parsing the response JSON data")
+        return None
+    
+    def get_course_detail(self, term : str, subject : str, catalogNbr : str, campusOrOnlineSelection : str = 'A', refine : str = 'Y'):
+        api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/courses'
+        params = {
+            'refine' : refine,
+            'campusOrOnlineSelection' : campusOrOnlineSelection,
+            'catalogNbr' : str(catalogNbr),
+            'subject' : subject,
+            'term' : term
+        }
+        response = self._send_request(url=api, params=params)
+        try:
+            data = response.json()
+            return data
+        except ValueError:
+            log.error("An error occurred while parsing the response JSON data")
+        return None

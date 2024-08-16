@@ -5,7 +5,7 @@ import os
 
 class my_logger:
     def __init__(self):
-        _LOG_LEVEL = logging.DEBUG
+        _LOG_LEVEL = logging.INFO
         _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # Project Root
         _LOG_PATH = os.path.join(_PROJECT_ROOT, 'SyllabusSpider.log')
 
@@ -42,7 +42,7 @@ class my_logger:
         self._logger.warning(f'Program Logs Level set to {_LOG_LEVEL}')
         self._logger.warning(f'Program Logs saved at {_LOG_PATH}')
 
-    def returnLogger(self):
+    def return_logger(self):
         return self._logger
     
-log = my_logger().returnLogger()
+log = my_logger().return_logger()
