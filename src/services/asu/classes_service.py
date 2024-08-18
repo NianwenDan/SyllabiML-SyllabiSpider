@@ -9,7 +9,7 @@ class ClassesService:
         self._catalogNbr = catalogNbr
         self._classes_raw_data = self._api.get_classes_list(term=term, subject=subject, catalogNbr=catalogNbr)
         self._total_classes_expected = self._get_total_classes_expected()
-        self._all_classes = self._classes_raw_data.get('classes', [])
+        self._all_classes = self.get_all_classes()
         self._get_complete_class_list() # Fetch all classes
 
     def _get_classes_scroll_id(self) -> str:
@@ -20,7 +20,14 @@ class ClassesService:
             return self._classes_raw_data['total']['value']
         except Exception as e:
             log.error(f"An error occurred trying to retrieve expected number of classes: {e}")
-            return None
+        return 0
+        
+    def get_all_classes(self) -> list:
+        try:
+            return self._classes_raw_data.get('classes', {})
+        except (ValueError, AttributeError):
+            log.error("An error occurred while getting total number of classes")
+        return {}
     
     def _fetch_next_page(self) -> dict:
         """Fetch the next page of classes using the scroll ID."""
@@ -38,9 +45,6 @@ class ClassesService:
                 break
             self._all_classes.extend(next_page_data['classes'])
             self._classes_raw_data = next_page_data  # Update the raw data with the latest fetched data
-    
-    def get_all_classes1(self) -> list:
-        return self._all_classes
     
     def is_class_exists(self) -> bool:
         return bool(self._total_classes_expected and self._total_classes_expected > 0)

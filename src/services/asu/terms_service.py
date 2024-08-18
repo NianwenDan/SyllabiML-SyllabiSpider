@@ -27,6 +27,16 @@ class TermsServices:
         except Exception as e:
             log.warning(f"An error occurred: {e}")
         return None
+    
+    def get_term_label(self, term_code) -> str:
+        data = self._terms
+        try:
+            for term in data['fullList']:
+                if term['value'] == term_code:
+                    return term['label']
+        except Exception as e:
+            log.warning(f"An error occurred: {e}")
+        return None
 
 
     def is_current_term(self, term_code) -> bool:

@@ -44,7 +44,7 @@ class AsuApi:
             }
 
         try:
-            log.info(f'Sending {method} request to {url}')
+            log.debug(f'Sending {method} request to {url}')
             log.debug(f'Requested headers: {headers}')
             log.debug(f'Requested params: {params}')
             log.debug(f'Requested data: {data}')
@@ -64,7 +64,7 @@ class AsuApi:
             else:
                 log.error('Responsed content is empty')
         except (requests.exceptions.HTTPError, requests.exceptions.RequestException) as e:
-            log.error(f"An error occurred: {e}")
+            log.error(f"An error occurred for sended {method} request to {url}: {e}")
         except ValueError:
             log.error("An error occurred while parsing the response JSON data")
         return None
@@ -79,11 +79,11 @@ class AsuApi:
         try:
             data = response.json()
             return data
-        except ValueError:
+        except (ValueError, AttributeError):
             log.error("An error occurred while parsing the response JSON data")
         return None
 
-    def get_subjects(self, term : str, sl : str = 'y') -> List[Dict[str, str]]:
+    def get_subjects(self, term : str, sl : str = 'Y') -> List[Dict[str, str]]:
         '''
         Get the list of subjects
 
@@ -99,7 +99,7 @@ class AsuApi:
         try:
             data = response.json()
             return data
-        except ValueError:
+        except (ValueError, AttributeError):
             log.error("An error occurred while parsing the response JSON data")
         return None
     
@@ -124,7 +124,7 @@ class AsuApi:
         try:
             data = response.json()
             return data
-        except ValueError:
+        except (ValueError, AttributeError):
             log.error("An error occurred while parsing the response JSON data")
         return None
     
@@ -141,6 +141,6 @@ class AsuApi:
         try:
             data = response.json()
             return data
-        except ValueError:
+        except (ValueError, AttributeError):
             log.error("An error occurred while parsing the response JSON data")
         return None
