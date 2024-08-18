@@ -14,13 +14,21 @@ Click the green `Code` button at the top right of this repository, then select `
 
 Unzip the downloaded folder and navigate to the `ML-SyllabusSpider-main` directory.
 
-### 4. Create a Python Virtual Environment
+### 4. Create and activate a Python Virtual Environment
 
 Create a virtual environment for the project using the following command:
 
 ```bash
 python3 -m venv <myenvname>
 ```
+
+Activate the  virtual environment
+
+```bash
+source .venv/bin/activate
+```
+
+To verify you have successfully activated the virtual environment, you should see your command line has `.venv` sign.
 
 > Note: The command might vary depending on your operating system (Windows, Linux, etc.).
 
