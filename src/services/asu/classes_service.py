@@ -9,8 +9,8 @@ class ClassesService:
         self._catalogNbr = catalogNbr
         self._classes_raw_data = self._api.get_classes_list(term=term, subject=subject, catalogNbr=catalogNbr)
         self._total_classes_expected = self._get_total_classes_expected()
-        self._all_classes = self.get_all_classes()
-        self._get_complete_class_list() # Fetch all classes
+        self._all_classes = self._classes_raw_data.get('classes', {})
+        self._fetch_additional_pages() # Fetch all classes
 
     def _get_classes_scroll_id(self) -> str:
         return self._classes_raw_data.get('scrollId')
@@ -21,13 +21,6 @@ class ClassesService:
         except Exception as e:
             log.error(f"An error occurred trying to retrieve expected number of classes: {e}")
         return 0
-        
-    def get_all_classes(self) -> list:
-        try:
-            return self._classes_raw_data.get('classes', {})
-        except (ValueError, AttributeError):
-            log.error("An error occurred while getting total number of classes")
-        return {}
     
     def _fetch_next_page(self) -> dict:
         """Fetch the next page of classes using the scroll ID."""
@@ -37,8 +30,8 @@ class ClassesService:
         next_page_data = self._api.get_classes_list(term=self._term, subject=self._subject, catalogNbr=self._catalogNbr, scrollId=scroll_id)
         return next_page_data
 
-    def _get_complete_class_list(self) -> None:
-        """Return the complete list of classes, fetching additional pages if necessary."""
+    def _fetch_additional_pages(self) -> None:
+        """fetching additional pages if necessary."""
         while len(self._all_classes) < self._total_classes_expected:
             next_page_data = self._fetch_next_page()
             if not next_page_data or 'classes' not in next_page_data:
@@ -49,6 +42,52 @@ class ClassesService:
     def is_class_exists(self) -> bool:
         return bool(self._total_classes_expected and self._total_classes_expected > 0)
     
+
+    def get_all_classes(self) -> list:
+        try:
+            return self._classes_raw_data.get('classes', {})
+        except (ValueError, AttributeError):
+            log.error("An error occurred while getting total number of classes")
+        return {}
+    
+    def get_filtered_classes(self, is_templete = False) -> dict:
+        all_classes = self._classes_raw_data.get('classes', {})
+        res = []
+        for c in all_classes:
+            cls = {}
+            cls['TERMCODE'] = c['CLAS']['STRM']
+            cls['SUBJECTNUMBER'] = c['SUBJECTNUMBER']
+            cls['CLASSNBR'] = c['CLAS']['CLASSNBR']
+            cls['TITLE'] = c['CLAS']['TITLE']
+            if c['CLAS']['INSTRUCTORSLIST']:
+                cls['INSTRUCTORS'] = ','.join(str(e) for e in c['CLAS']['INSTRUCTORSLIST'])
+            else:
+                cls['INSTRUCTORS'] = None
+            cls['COMPONENT'] = c['CLAS']['DESCR2']
+            if c['DAYLIST']:
+                cls['DAYS'] = ','.join(str(e) for e in c['DAYLIST'])
+            else:
+                cls['DAYS'] = None
+            cls['START'] = c['CLAS']['STARTTIME']
+            cls['END'] = c['CLAS']['ENDTIME']
+            if c['LOCATIONBUILDING']:
+                cls['LOCATION'] = ','.join(d['NAME'] for d in c['LOCATIONBUILDING'])
+            else:
+                cls['LOCATION'] = None
+            cls['HOURS'] = c['HOURS']
+            cls['OFFICIALSTARTDATE'] = c['CLAS']['OFFICIALSTARTDATE']
+            cls['OFFICIALENDDATE'] = c['CLAS']['OFFICIALENDDATE']
+            if c['HASSYLLABUS']:
+                cls['SYLLABUSURL'] = f'https://webapp4.asu.edu/bookstore/viewsyllabus/{c['CLAS']['STRM']}/{c['CLAS']['CLASSNBR']}'
+            else:
+                cls['SYLLABUSURL'] = None
+            res.append(cls)
+            # If we only need the structure of the class, break the loop
+            if is_templete:
+                break
+        return res
+    
+
     def get_unique_class_subject_with_numbers(self) -> list:
         """Return a list of unique class numbers."""
         res = set()

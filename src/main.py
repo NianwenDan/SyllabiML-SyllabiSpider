@@ -52,34 +52,45 @@ def main():
     SUBJECTCODE = validate_subject_code(term_code=TERM_CODE, subject_code=SUBJECTCODE)
 
     classSearch = asu_services.ClassesService(term=TERM_CODE, subject=SUBJECTCODE, catalogNbr=CATALOGNBR)
-    unique_class_subject_with_numbers = classSearch.get_unique_class_subject_with_numbers()
-    if not unique_class_subject_with_numbers: 
+    log.warning("Data Received, Extracting Start ...")
+    class_lists = classSearch.get_filtered_classes()
+    if not class_lists: 
         log.error("No Class Found")
         return
-    unique_class_len = len(unique_class_subject_with_numbers)
+    class_count = len(class_lists)
     
-    log.info(f"Found Total of {unique_class_len} Unique Class Number: {unique_class_subject_with_numbers}")
-    log.warning("Downloading Start ...")
-
+    log.info(f"Found Total of {class_count} Classes")
+    
     ew.set_export_folderName('exports')
     ew.print_export_folder_path()
-    ew.append_to_csv([['term', 'class subject with number', 'title', 'primary component', 'credit hours', 'description']])
 
-    left_counter = unique_class_len
-    for i in range(unique_class_len):
-        cls = unique_class_subject_with_numbers[i]
-        part = cls.split(' ')
-        # SUBJECTCODE = part[0]
-        catalogNbr = part[1]
-        classDetail = asu_services.CoursesService(term=TERM_CODE, subject=SUBJECTCODE, catalogNbr=catalogNbr)
-        title = classDetail.get_course_long_title()
-        type = classDetail.get_course_primary_component()
-        hour = classDetail.get_course_hours()
-        desc = classDetail.get_course_long_description()
-        # print(title, type, hour, desc)
-        ew.append_to_csv([[TERM_LABEl, cls, title, type, hour, desc]])
-        unique_class_len -= 1
-        log.info(f"Left {unique_class_len} Classes to Download")
+    # csv header
+    csv_header = ['TERMLABEL']
+    csv_header.extend(class_lists[0].keys())
+    ew.append_to_csv([csv_header])
+
+    # left_counter = class_count
+    for cls in class_lists:
+        details = [TERM_LABEl]
+        # dict are not ordered so we can do so
+        details.extend(list(cls.values()))
+        ew.append_to_csv([details])
+        # left_counter -= 1
+        # log.info(f"Left {left_counter} Classes to Download")
+    # for i in range(class_count):
+    #     cls = unique_class_subject_with_numbers[i]
+    #     part = cls.split(' ')
+    #     # SUBJECTCODE = part[0]
+    #     catalogNbr = part[1]
+    #     classDetail = asu_services.CoursesService(term=TERM_CODE, subject=SUBJECTCODE, catalogNbr=catalogNbr)
+    #     title = classDetail.get_course_long_title()
+    #     type = classDetail.get_course_primary_component()
+    #     hour = classDetail.get_course_hours()
+    #     desc = classDetail.get_course_long_description()
+    #     # print(title, type, hour, desc)
+    #     ew.append_to_csv([[TERM_LABEl, cls, title, type, hour, desc]])
+    #     class_count -= 1
+    #     log.info(f"Left {class_count} Classes to Download")
     
     log.info("Export Completed")    
 
