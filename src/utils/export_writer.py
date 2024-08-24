@@ -7,11 +7,10 @@ from config import configuration
 class exportWriter:
     def __init__(self):
         self._PROJECT_ROOT = self._retrive_project_root() # Project Root
-        self._EXPORT_ROOT = self._PROJECT_ROOT
-        # override the export folder path
-        self._override_export_root()
-
+        self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, 'exports')
         self._EXPORT_PATH = os.path.join(self._EXPORT_ROOT, f'{fn.get_filename()}.csv')
+
+        log.warning(f"Your export file will be saved at path: {self._EXPORT_PATH}")
 
     def _retrive_project_root(self) -> str:
         current_file_path = os.path.abspath(__file__)
@@ -32,24 +31,6 @@ class exportWriter:
 
     def _check_if_file_exists(self) -> bool:
         return os.path.isfile(self._EXPORT_PATH)
-
-
-    def _override_export_root(self) -> None:
-        user_export_root = configuration.get_config('APP CONFIG', 'ScrapeExportPath', False)
-        if user_export_root:
-            self._EXPORT_ROOT = user_export_root
-            self._EXPORT_PATH = os.path.join(self._EXPORT_ROOT, f'{fn.get_filename()}.csv')
-
-
-    def set_export_folderName(self, export_folder_name: str) -> None:
-        self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, export_folder_name)
-        self._EXPORT_PATH = os.path.join(self._EXPORT_ROOT, f'{fn.get_filename()}.csv')
-        # In case user wants to override the export folder path
-        self._override_export_root()
-
-    
-    def print_export_folder_path(self) -> None:
-        log.warning(f"Your export file will be saved at path: {self._EXPORT_PATH}")
 
 
     def append_to_csv(self, data: List[List[Any]], is_remove_existing_file : bool = False) -> None:

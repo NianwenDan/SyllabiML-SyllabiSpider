@@ -1,6 +1,6 @@
 import logging
 import colorlog
-import os
+import os, sys
 from config import configuration
 from utils.file_name import fn
 
@@ -10,12 +10,12 @@ class my_logger:
         self._LOG_LEVEL = logging.INFO
 
         self._PROJECT_ROOT = self._retrive_project_root() # Project Root
-        self._LOG_PATH = os.path.join(self._PROJECT_ROOT, fn.get_filename() + '.log')
+        self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, 'logs')
+        self._create_if_export_folder_not_exists()
+        self._LOG_PATH = os.path.join(self._EXPORT_ROOT, fn.get_filename() + '.log')
 
         # Let's override the log level and log path if it's set in the config file
         self._override_log_level()
-        # TODO: Many edge cases to consider
-        #self._override_log_path()
 
         _LOG_LEVEL_NAME = logging.getLevelName(self._LOG_LEVEL)
 
@@ -50,8 +50,16 @@ class my_logger:
         self._logger.addHandler(_fh)
 
         self._logger.warning(f'Program Logs Level set to {_LOG_LEVEL_NAME}')
-        self._logger.warning(f'Program Logs saved at {self._LOG_PATH}') 
+        self._logger.warning(f'Program Logs saved at {self._LOG_PATH}')
 
+
+    def _create_if_export_folder_not_exists(self) -> None:
+        try:
+            os.makedirs(self._EXPORT_ROOT, exist_ok=True)
+        except Exception as e:
+            log.error(f"An error occurred while creating the export folder: {e}")
+            log.critical("Program Stoped due to an error")
+            sys.exit(1)
     
     def _retrive_project_root(self) -> str:
         current_file_path = os.path.abspath(__file__)
@@ -75,11 +83,6 @@ class my_logger:
                 self._LOG_LEVEL = logging.ERROR
             elif user_log_level == 'critical':
                 self._LOG_LEVEL = logging.CRITICAL
-
-    def _override_log_path(self) -> None:
-        user_log_export_path = configuration.get_config('APP CONFIG', 'LogExportPath', False)
-        if user_log_export_path:
-            self._LOG_PATH = os.path.join(user_log_export_path, fn.get_filename() + '.log')
 
     def return_logger(self):
         return self._logger

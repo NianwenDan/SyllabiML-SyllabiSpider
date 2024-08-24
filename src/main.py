@@ -60,9 +60,6 @@ def main():
     class_count = len(class_lists)
     
     log.info(f"Found Total of {class_count} Classes")
-    
-    ew.set_export_folderName('exports')
-    ew.print_export_folder_path()
 
     # csv header
     csv_header = ['TERMLABEL']
