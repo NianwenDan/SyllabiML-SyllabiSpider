@@ -71,6 +71,13 @@ def main():
         details = [TERM_LABEl]
         # dict are not ordered so we can do so
         details.extend(list(cls.values()))
+        if details[-1]:
+            syllbus = asu_services.SyllabusService(term_code=cls['TERMCODE'], class_number=cls['CLASSNBR'])
+            syllbus_download_link = syllbus.get_syllabus_external_link()
+            if syllbus_download_link:
+                details[-1] = syllbus_download_link
+            else:
+                details[-1] = "http://127.0.0.1"
         ew.append_to_csv([details])
         # left_counter -= 1
         # log.info(f"Left {left_counter} Classes to Download")
