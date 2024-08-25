@@ -1,6 +1,7 @@
 .DS_Store
 config.ini
 exports/
+logs/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

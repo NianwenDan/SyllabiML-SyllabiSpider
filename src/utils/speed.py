@@ -29,23 +29,26 @@ class Speed:
         log.critical("Press Enter to continue, or Ctrl+C to cancel.")
         input()  # Wait for user confirmation
     
-    def get_wait_time(self) -> float:
-        if self._level == 'extra fast':
+    def get_wait_time(self, user_level_set = None) -> float:
+        level = self._level
+        if user_level_set:
+            level = user_level_set
+        if level == 'extra fast':
             return random.uniform(1, 4)  # Extra fast, but risky
-        elif self._level == 'fast':
+        elif level == 'fast':
             return random.uniform(2, 8)
-        elif self._level == 'medium':
+        elif level == 'medium':
             return random.uniform(7, 15)  # Increased wait times
-        elif self._level == 'slow':
+        elif level == 'slow':
             return random.uniform(15, 25)
-        elif self._level == 'extra slow':
+        elif level == 'extra slow':
             return random.uniform(25, 40)
         else:
-            log.error(f"Invalid scraping speed level: {self._level}, Please reset!")
+            log.error(f"Invalid scraping speed level: {level}, Please reset!")
             sys.exit(1)
         
-    def wait(self):
-        wait_time = self.get_wait_time()
+    def wait(self, user_level_set = None) -> None:
+        wait_time = self.get_wait_time(user_level_set=user_level_set)
         log.info(f'Waiting for {wait_time:.2f} seconds for the next operation')
         time.sleep(wait_time)
         

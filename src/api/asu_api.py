@@ -23,7 +23,6 @@ class AsuApi:
 
         @return Optional[requests.Response]: The response from the server, or None if an error occurred.
         """
-        lets_wait() # Wait before sending the request
         if headers is None:
             headers = {
                 'accept': '*/*',
@@ -74,6 +73,8 @@ class AsuApi:
         '''
         Get the list of terms
         '''
+        lets_wait(user_level_set='extra fast') # Wait before sending the request, speed level set to 'extra fast', special API does not need follow user's setting
+        log.info('Fetching all possible terms...')
         api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/terms'
         response = self._send_request(url = api)
         try:
@@ -90,6 +91,8 @@ class AsuApi:
         @param term: The term code
         @param sl: I don't know what this is, leave it as 'y' now
         '''
+        lets_wait(user_level_set='extra fast') # Wait before sending the request, speed level set to 'extra fast', special API does not need follow user's setting
+        log.info(f'Fetching all possible subject for term {term}...')
         api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/subjects'
         params = {
             'term': term,
@@ -105,6 +108,8 @@ class AsuApi:
     
     def get_classes_list(self, term : str, subject : str, catalogNbr : str, searchType : str = 'all', promod : str = 'F',
                          honors : str = 'F', campusOrOnlineSelection : str = 'A', refine : str = 'Y', scrollId : str = None):
+        lets_wait() # Wait before sending the request, speed level follow user's setting
+        log.info(f'Fetching class lists for term {term}, subject {subject}, catalogNbr {catalogNbr}...')
         api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/classes'
         params = {
             'refine' : refine,
@@ -129,6 +134,8 @@ class AsuApi:
         return None
     
     def get_course_detail(self, term : str, subject : str, catalogNbr : str, campusOrOnlineSelection : str = 'A', refine : str = 'Y'):
+        lets_wait() # Wait before sending the request, speed level follow user's setting
+        log.info(f'Fetching course details for term {term}, subject {subject}, catalogNbr {catalogNbr}...')
         api = f'{self._api_endpoint}/catalog-microservices/api/v1/search/courses'
         params = {
             'refine' : refine,
@@ -144,3 +151,28 @@ class AsuApi:
         except (ValueError, AttributeError):
             log.error("An error occurred while parsing the response JSON data")
         return None
+    
+    def get_syllabus(self, term : str, classNbr : str):
+        lets_wait() # Wait before sending the request, speed level follow user's setting
+        log.info(f'Fetching syllbus external url for term {term}, classNbr {classNbr}...')
+        # This is a different API endpoint
+        api = f'https://webapp4.asu.edu/bookstore/viewsyllabus/{term}/{classNbr}'
+        # Not technically an API, simulating a browser request without cookies
+        headers = {
+            'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9',
+            'cache-control': 'no-cache',
+            'pragma': 'no-cache',
+            'priority': 'u=0, i',
+            'sec-ch-ua': '"Not)A;Brand";v="99", "Microsoft Edge";v="127", "Chromium";v="127"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'none',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36 Edg/127.0.0.0',
+        }
+        response = self._send_request(url=api, headers=headers)
+        return response.content

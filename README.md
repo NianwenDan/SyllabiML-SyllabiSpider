@@ -1,5 +1,7 @@
 # ML-SyllabusSpider
 
+This project automates the process of downloading ASU class search details and instructors' published syllabi.
+
 ## Quick Start
 
 ### 1. Install Python
@@ -8,11 +10,11 @@ Ensure you have [Python](https://www.python.org/) installed on your system.
 
 ### 2. Download the Source Code
 
-Click the green `Code` button at the top right of this repository, then select `Download ZIP` to download the source code.
+To get the latest version of the project, visit the [Releases](https://github.com/NianwenDan/ML-SyllabusSpider/releases) page and download the most recent release. You have the option to download it in either .zip or .tar.gz format—both formats contain the same files, so feel free to choose the one that best suits your needs.
 
 ### 3. Unzip and Navigate to the Project Directory
 
-Unzip the downloaded folder and navigate to the `ML-SyllabusSpider-main` directory.
+Unzip the downloaded folder and navigate to the `ML-SyllabusSpider-{Version Number}` directory.
 
 ### 4. Create and activate a Python Virtual Environment
 
@@ -35,6 +37,10 @@ To verify you have successfully activated the virtual environment, you should se
 ### 5. Navigate to the `src` Directory
 
 Change your current directory to the `src` directory inside the project.
+
+```bash
+cd src
+```
 
 ### 6. Create and Configure `config.ini`
 
@@ -68,20 +74,64 @@ Install the necessary packages by running:
 pip install -r requirements.txt
 ```
 
+### 8. Check your file structure
+
+Make sure you placed configuration file in right place!
+
+Please note, when running the program, it does not automatically change your working directory to the `src` directory. Therefore, before running the program, make sure to manually navigate to the `src` directory if you need to add a configuration file or execute any scripts.
+
+```
+.
+├── README.md
+└── src  <-- Your current work directory should be here now!
+    ├── api
+    │   ├── __init__.py
+    │   └── asu_api.py
+    ├── cli.py
+    ├── config.full.ini.example
+    ├── config.ini  <-- Make sure this file exists
+    ├── config.py
+    ├── main.py
+    ├── requirements.txt
+    ├── services
+    │   ├── __init__.py
+    │   └── asu
+    │       ├── classes_service.py
+    │       └── ....
+    └── utils
+        ├── __init__.py
+        ├── export_writer.py
+        └── ....
+```
+
 ### 8. Run the Program and View the Output
 
 Execute the program. It will first validate the `Term` and `SubjectCode` and then begin downloading the specified courses.
 
-The output data will be saved by default in the following format:
-
-```
-{Project Root Dir}/exports/{date_time_str}_{school_name}_{school_term}_{school_subject}_{school_catalogNbr}.csv
-```
-
-Log files will be stored at:
-
-```
-{Project Root Dir}/{date_time_str}_{school_name}_{school_term}_{school_subject}_{school_catalogNbr}.log
+```bash
+python3 main.py
 ```
 
 > **Note:** If `school_catalogNbr` contains `*` or any illegal characters for filenames, they will be automatically replaced with `.`.
+
+
+### 9. Check the output
+
+As shown in the tree structure below, all exported files should be located in the exports folder, and all log files should be stored in the logs folder within the **project's root directory**.
+
+```
+.
+├── exports
+│   └── 2024-08-24_22-15-36
+│       ├── 2024-08-24_22-15-36_ASU_Fall 2024_CSE_..log
+│       ├── ASU_Fall 2024_CSE_..csv
+│       ├── ASU_Fall2024_2247_60455_CSE230.pdf.unknown
+│       ├── ASU_Fall2024_2247_60456_CSE310.pdf
+│       └── ....
+│
+├── logs
+│   └── 2024-08-24_22-15-36_ASU_Fall 2024_CSE_..log
+├── README.md
+└── src
+    └── ....
+```

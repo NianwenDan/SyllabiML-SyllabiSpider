@@ -1,10 +1,6 @@
 [APP CONFIG]
 LogLevel = DEBUG
-# To Be Added, Currently Not Implemented
-LogExportPath = /to/your/path
-
 ScrapeSpeed = medium
-ScrapeExportPath = /to/your/path
 
 [SCRAPE CONFIG]
 School = asu
