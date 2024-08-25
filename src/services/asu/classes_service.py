@@ -78,7 +78,7 @@ class ClassesService:
             cls['OFFICIALSTARTDATE'] = c['CLAS']['OFFICIALSTARTDATE']
             cls['OFFICIALENDDATE'] = c['CLAS']['OFFICIALENDDATE']
             if c['HASSYLLABUS']:
-                cls['SYLLABUSURL'] = f'https://webapp4.asu.edu/bookstore/viewsyllabus/{c['CLAS']['STRM']}/{c['CLAS']['CLASSNBR']}'
+                cls['SYLLABUSURL'] = f"https://webapp4.asu.edu/bookstore/viewsyllabus/{c['CLAS']['STRM']}/{c['CLAS']['CLASSNBR']}"
             else:
                 cls['SYLLABUSURL'] = None
             res.append(cls)
