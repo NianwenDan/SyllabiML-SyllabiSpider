@@ -1,6 +1,9 @@
 import api.asu_api as asu_api
 from utils.my_logger import log
 from bs4 import BeautifulSoup
+from urllib.parse import urlparse
+from utils.export_writer import ew_instance as ew
+import re
 
 class SyllabusService:
     def __init__(self, term_code : str, class_number : str):
@@ -28,10 +31,41 @@ class SyllabusService:
     def is_asu_bookstore_url(self) -> bool:
         if not self._syllabus_external_link:
             return False
-        
         if 'webapp4.asu.edu' in self._syllabus_external_link:
             return True
         return False
     
-    def download_syllbus(self):
-        pass
+    def _file_type(self) -> int:
+        if not self._syllabus_external_link: return -1
+        # Parse the URL to extract the domain
+        parsed_url = urlparse(self._syllabus_external_link)
+        domain = parsed_url.netloc
+        
+        # Check the domain and return the corresponding value
+        if domain == 'webapp4.asu.edu':
+            return 0
+        elif domain == 'docs.google.com':
+            return 1
+        else:
+            return -1
+        
+    def download_syllbus(self) -> bool:
+        if not self._syllabus_external_link: return False
+        file_type = self._file_type()
+        if file_type == 0: # ASU Bookstore
+            ew.download_file(url=self._syllabus_external_link, file_name=f'{self._term_code}_{self._class_number}.pdf', is_remove_existing_file=True)
+        elif file_type == 1: # Google Docs
+            # Use regex to find the document ID in the URL
+            match = re.search(r'/document/d/([a-zA-Z0-9_-]+)', self._syllabus_external_link)
+            if not match:
+                log.error(f"Fail to extract Google Docs document id: {self._syllabus_external_link}")
+                return False
+            else:
+                document_id = match.group(1)
+                google_docs_download_link = f'https://docs.google.com/document/u/0/export?format=pdf&id={document_id}'
+                ew.download_file(url=google_docs_download_link, file_name=f'{self._term_code}_{self._class_number}.pdf', is_remove_existing_file=True)
+        else:
+            log.error(f"Unknown File Type for Syllabus External Link: {self._syllabus_external_link}")
+            return False
+        
+        return True

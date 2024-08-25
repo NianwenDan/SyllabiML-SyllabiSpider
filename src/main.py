@@ -64,7 +64,7 @@ def main():
     # csv header
     csv_header = ['TERMLABEL']
     csv_header.extend(class_lists[0].keys())
-    ew.append_to_csv([csv_header])
+    ew.append_to_csv([csv_header], is_remove_existing_file=True)
 
     # left_counter = class_count
     for cls in class_lists:
@@ -76,6 +76,7 @@ def main():
             syllbus_download_link = syllbus.get_syllabus_external_link()
             if syllbus_download_link:
                 details[-1] = syllbus_download_link
+                syllbus.download_syllbus()
             else:
                 details[-1] = "http://127.0.0.1"
         ew.append_to_csv([details])
