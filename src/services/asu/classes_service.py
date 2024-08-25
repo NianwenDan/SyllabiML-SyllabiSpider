@@ -85,6 +85,7 @@ class ClassesService:
             # If we only need the structure of the class, break the loop
             if is_templete:
                 break
+        res.sort(key=lambda x: int(x['SUBJECTNUMBER'].split()[1]))
         return res
     
 
