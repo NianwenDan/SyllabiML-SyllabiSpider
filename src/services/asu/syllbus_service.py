@@ -12,6 +12,7 @@ class SyllabusService:
         self._class_number = class_number
         self._response_content = self._api.get_syllabus(term=term_code, classNbr=class_number)
         self._syllabus_external_link = self.get_syllabus_external_link()
+        self._is_download_successful = None
 
 
     def get_syllabus_external_link(self) -> str:
@@ -59,6 +60,7 @@ class SyllabusService:
             match = re.search(r'/document/d/([a-zA-Z0-9_-]+)', self._syllabus_external_link)
             if not match:
                 log.error(f"Fail to extract Google Docs document id: {self._syllabus_external_link}")
+                self._is_download_successful = False
                 return False
             else:
                 document_id = match.group(1)
@@ -66,6 +68,11 @@ class SyllabusService:
                 ew.download_file(url=google_docs_download_link, file_name=f'{filename}.pdf')
         else:
             log.error(f"Unknown File Type for Syllabus External Link: {self._syllabus_external_link}")
+            self._is_download_successful = False
             return False
         
+        self._is_download_successful = True
         return True
+    
+    def is_download_successful(self) -> bool:
+        return self._is_download_successful

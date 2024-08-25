@@ -64,9 +64,16 @@ def main():
     # csv header
     csv_header = ['TERMLABEL']
     csv_header.extend(class_lists[0].keys())
+    csv_header.append('DESCRIPTION')
     ew.append_to_csv([csv_header], is_remove_existing_file=True)
 
-    # left_counter = class_count
+    # Save course description to reduce API calls
+    course_desc = {}
+
+    # Save syllbus failed to download
+    failed_syllbus = []
+
+    left_counter = class_count
     for cls in class_lists:
         details = [TERM_LABEl]
         # dict are not ordered so we can do so
@@ -74,29 +81,32 @@ def main():
         if details[-1]:
             syllbus = asu_services.SyllabusService(term_code=cls['TERMCODE'], class_number=cls['CLASSNBR'])
             syllbus_download_link = syllbus.get_syllabus_external_link()
+            # Download syllbus
+            fn = f"{SCHOOL}_{TERM_LABEl}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(" ", "")}"
             if syllbus_download_link:
                 details[-1] = syllbus_download_link
-                syllbus.download_syllbus(filename=f"{SCHOOL}_{TERM_LABEl}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(" ", "")}.pdf")
+                syllbus.download_syllbus(filename=fn)
             else:
                 details[-1] = "http://127.0.0.1"
+            # Add to failed list
+            if not syllbus.is_download_successful:
+                failed_syllbus.append(fn)
+        # Add course description
+        if cls['SUBJECTNUMBER'] not in course_desc:
+            part = cls['SUBJECTNUMBER'].split(' ')
+            subject_code = part[0]
+            catalog_number = part[1]
+            course = asu_services.CoursesService(term=cls['TERMCODE'], subject=subject_code, catalogNbr=catalog_number)
+            course_desc[cls['SUBJECTNUMBER']] = course.get_course_long_description()
+            details.append(course.get_course_long_description())
+        else:
+            details.append(course_desc[cls['SUBJECTNUMBER']])
+
         ew.append_to_csv([details])
-        # left_counter -= 1
-        # log.info(f"Left {left_counter} Classes to Download")
-    # for i in range(class_count):
-    #     cls = unique_class_subject_with_numbers[i]
-    #     part = cls.split(' ')
-    #     # SUBJECTCODE = part[0]
-    #     catalogNbr = part[1]
-    #     classDetail = asu_services.CoursesService(term=TERM_CODE, subject=SUBJECTCODE, catalogNbr=catalogNbr)
-    #     title = classDetail.get_course_long_title()
-    #     type = classDetail.get_course_primary_component()
-    #     hour = classDetail.get_course_hours()
-    #     desc = classDetail.get_course_long_description()
-    #     # print(title, type, hour, desc)
-    #     ew.append_to_csv([[TERM_LABEl, cls, title, type, hour, desc]])
-    #     class_count -= 1
-    #     log.info(f"Left {class_count} Classes to Download")
+        left_counter -= 1
+        log.info(f"Left {left_counter} Classes to Process")
     
+    log.warning(f"Exporting Failed Syllbus List: {failed_syllbus}")
     log.warning("Export Completed")    
 
 if __name__ == "__main__":
