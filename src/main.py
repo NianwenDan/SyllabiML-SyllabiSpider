@@ -96,7 +96,7 @@ def main():
     #     class_count -= 1
     #     log.info(f"Left {class_count} Classes to Download")
     
-    log.info("Export Completed")    
+    log.warning("Export Completed")    
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,6 @@
 import api.asu_api as asu_api
 from utils.my_logger import log
 from bs4 import BeautifulSoup
-from urllib.parse import urlparse
 
 class SyllabusService:
     def __init__(self, term_code : str, class_number : str):
@@ -22,14 +21,15 @@ class SyllabusService:
             log.debug("Original (Raw Bytes) HTML Content: \n" + self._response_content)
             log.warning(f"External Syllabus Link Not Found for Term: {self._term_code}, Class Number: {self._class_number}")
         else:
-            href = f'https://webapp4.asu.edu{href}'
+            if not href.startswith(('http://', 'https://')):
+                href = f'https://webapp4.asu.edu{href}'
         return href
     
     def is_asu_bookstore_url(self) -> bool:
         if not self._syllabus_external_link:
             return False
         
-        if self._syllabus_external_link == 'webapp4.asu.edu':
+        if 'webapp4.asu.edu' in self._syllabus_external_link:
             return True
         return False
     
