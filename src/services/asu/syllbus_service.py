@@ -54,25 +54,22 @@ class SyllabusService:
         if not self._syllabus_external_link: return False
         file_type = self._file_type()
         if file_type == 0: # ASU Bookstore
-            ew.download_file(url=self._syllabus_external_link, file_name=f'{filename}.pdf')
+            self._is_download_successful = ew.download_file(url=self._syllabus_external_link, file_name=f'{filename}.pdf')
         elif file_type == 1: # Google Docs
             # Use regex to find the document ID in the URL
             match = re.search(r'/document/d/([a-zA-Z0-9_-]+)', self._syllabus_external_link)
             if not match:
                 log.error(f"Fail to extract Google Docs document id: {self._syllabus_external_link}")
                 self._is_download_successful = False
-                return False
             else:
                 document_id = match.group(1)
                 google_docs_download_link = f'https://docs.google.com/document/u/0/export?format=pdf&id={document_id}'
-                ew.download_file(url=google_docs_download_link, file_name=f'{filename}.pdf')
+                self._is_download_successful = ew.download_file(url=google_docs_download_link, file_name=f'{filename}.pdf')
         else:
             log.error(f"Unknown File Type for Syllabus External Link: {self._syllabus_external_link}")
             self._is_download_successful = False
-            return False
         
-        self._is_download_successful = True
-        return True
+        return self._is_download_successful
     
     def is_download_successful(self) -> bool:
         return self._is_download_successful

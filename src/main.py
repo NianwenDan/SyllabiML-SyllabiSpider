@@ -85,14 +85,14 @@ def main():
             syllbus = asu_services.SyllabusService(term_code=cls['TERMCODE'], class_number=cls['CLASSNBR'])
             syllbus_download_link = syllbus.get_syllabus_external_link()
             # Download syllbus
-            fn = f"{SCHOOL}_{TERM_LABEl}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(' ', '')}"
+            fn = f"{SCHOOL}_{TERM_LABEl.replace(' ', '')}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(' ', '')}"
             if syllbus_download_link:
                 details[-1] = syllbus_download_link
                 syllbus.download_syllbus(filename=fn)
             else:
                 details[-1] = "http://127.0.0.1"
             # Add to failed list
-            if not syllbus.is_download_successful:
+            if not syllbus.is_download_successful():
                 failed_syllbus.append(fn)
         # Add course description
         if cls['SUBJECTNUMBER'] not in course_desc:
@@ -110,6 +110,7 @@ def main():
         log.info(f"Left {left_counter} Classes to Process")
     
     log.warning(f"Exporting Failed Syllbus List: {failed_syllbus}")
+    log.warning("Number of Failed Syllbus: " + str(len(failed_syllbus)))
     log.warning("Export Completed")    
 
 if __name__ == "__main__":

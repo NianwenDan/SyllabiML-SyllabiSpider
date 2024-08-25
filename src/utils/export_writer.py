@@ -55,7 +55,7 @@ class exportWriter:
             writer.writerows(data)
 
 
-    def download_file(self, url, file_name, is_remove_existing_file : bool = False):
+    def download_file(self, url, file_name, is_remove_existing_file : bool = False) -> bool:
         self._create_if_export_folder_not_exists()
         EXPORT_PATH = os.path.join(self._EXPORT_ROOT, file_name)
         if is_remove_existing_file and self._check_if_file_exists(export_path=EXPORT_PATH):
@@ -87,10 +87,28 @@ class exportWriter:
             # Open the file in binary write mode and save the content
             with open(EXPORT_PATH, 'wb') as file:
                 for chunk in response.iter_content(chunk_size=8192): 
-                    file.write(chunk)
+                    file.write(chunk) 
             
             log.info(f"Syllbus downloaded successfully and saved to {EXPORT_PATH}")
         except Exception as e:
             log.error(f"Failed to download the syllbus: {e}")
+            return False
+
+         # Check if the file is a PDF
+        def is_pdf_by_signature(file_path) -> bool:
+            try:
+                with open(file_path, 'rb') as file:
+                    # Read the first 4 bytes of the file
+                    header = file.read(4)
+                    # Check if the file starts with the PDF signature
+                    return header == b'%PDF'
+            except FileNotFoundError:
+                print(f"{file_path} does not exist.")
+                return False
+        if not is_pdf_by_signature(EXPORT_PATH):
+            os.rename(EXPORT_PATH, EXPORT_PATH + '.unknown')
+            log.warning(f"Downloaded file may not a PDF, renamed as {EXPORT_PATH}.unknown")
+            return False
+        return True
 
 ew_instance = exportWriter()
