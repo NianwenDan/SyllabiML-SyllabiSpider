@@ -12,7 +12,7 @@ class my_logger:
         self._PROJECT_ROOT = self._retrive_project_root() # Project Root
         self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, 'logs')
         self._create_if_export_folder_not_exists()
-        self._LOG_PATH = os.path.join(self._EXPORT_ROOT, fn.get_csv_filename() + '.log')
+        self._LOG_PATH = os.path.join(self._EXPORT_ROOT, f"{fn.get_datetime_str()}_{fn.get_csv_filename()}.log")
 
         # Let's override the log level and log path if it's set in the config file
         self._override_log_level()

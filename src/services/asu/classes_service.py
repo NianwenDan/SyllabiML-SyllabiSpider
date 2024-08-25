@@ -7,9 +7,9 @@ class ClassesService:
         self._term = term
         self._subject = subject
         self._catalogNbr = catalogNbr
-        self._classes_raw_data = self._api.get_classes_list(term=term, subject=subject, catalogNbr=catalogNbr)
+        self._classes_raw_data = self._api.get_classes_list(term=term, subject=subject, catalogNbr=catalogNbr) # this is the current page of classes
         self._total_classes_expected = self._get_total_classes_expected()
-        self._all_classes = self._classes_raw_data.get('classes', {})
+        self._all_classes = self._classes_raw_data.get('classes', {}) # this will store all classes
         self._fetch_additional_pages() # Fetch all classes
 
     def _get_classes_scroll_id(self) -> str:
@@ -45,13 +45,13 @@ class ClassesService:
 
     def get_all_classes(self) -> list:
         try:
-            return self._classes_raw_data.get('classes', {})
+            return self._all_classes
         except (ValueError, AttributeError):
             log.error("An error occurred while getting total number of classes")
         return {}
     
     def get_filtered_classes(self, is_templete = False) -> dict:
-        all_classes = self._classes_raw_data.get('classes', {})
+        all_classes = self._all_classes
         res = []
         for c in all_classes:
             cls = {}
