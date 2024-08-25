@@ -6,8 +6,8 @@ from utils.file_name import fn
 class exportWriter:
     def __init__(self):
         self._PROJECT_ROOT = self._retrive_project_root() # Project Root
-        self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, 'exports')
-        self.EXPORT_PATH_csv = os.path.join(self._EXPORT_ROOT, f'{fn.get_filename()}.csv')
+        self._EXPORT_ROOT = os.path.join(self._PROJECT_ROOT, 'exports', fn.get_datetime_str())
+        self.EXPORT_PATH_csv = os.path.join(self._EXPORT_ROOT, f'{fn.get_csv_filename()}.csv')
 
         log.warning(f"Your exported csv file will be saved at path: {self.EXPORT_PATH_csv}")
 

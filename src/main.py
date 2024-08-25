@@ -38,7 +38,7 @@ def validate_subject_code(term_code: str, subject_code: str) -> str:
 
 def main():
     log.info(f"Starting ASU Scraper Version: {__version__}")
-    SCHOOL = configuration.get_config('SCRAPE CONFIG', 'School', True)
+    SCHOOL = configuration.get_config('SCRAPE CONFIG', 'School', True).upper()
     TERM = configuration.get_config('SCRAPE CONFIG', 'Term', True)
     SUBJECTCODE = configuration.get_config('SCRAPE CONFIG', 'SubjectCode', True)
     CATALOGNBR = configuration.get_config('SCRAPE CONFIG', 'CatalogNbr', True)
@@ -76,7 +76,7 @@ def main():
             syllbus_download_link = syllbus.get_syllabus_external_link()
             if syllbus_download_link:
                 details[-1] = syllbus_download_link
-                syllbus.download_syllbus()
+                syllbus.download_syllbus(filename=f"{SCHOOL}_{TERM_LABEl}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(" ", "")}.pdf")
             else:
                 details[-1] = "http://127.0.0.1"
         ew.append_to_csv([details])

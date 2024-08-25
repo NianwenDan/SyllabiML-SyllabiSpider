@@ -49,11 +49,11 @@ class SyllabusService:
         else:
             return -1
         
-    def download_syllbus(self) -> bool:
+    def download_syllbus(self, filename) -> bool:
         if not self._syllabus_external_link: return False
         file_type = self._file_type()
         if file_type == 0: # ASU Bookstore
-            ew.download_file(url=self._syllabus_external_link, file_name=f'{self._term_code}_{self._class_number}.pdf', is_remove_existing_file=True)
+            ew.download_file(url=self._syllabus_external_link, file_name=f'{filename}.pdf')
         elif file_type == 1: # Google Docs
             # Use regex to find the document ID in the URL
             match = re.search(r'/document/d/([a-zA-Z0-9_-]+)', self._syllabus_external_link)
@@ -63,7 +63,7 @@ class SyllabusService:
             else:
                 document_id = match.group(1)
                 google_docs_download_link = f'https://docs.google.com/document/u/0/export?format=pdf&id={document_id}'
-                ew.download_file(url=google_docs_download_link, file_name=f'{self._term_code}_{self._class_number}.pdf', is_remove_existing_file=True)
+                ew.download_file(url=google_docs_download_link, file_name=f'{filename}.pdf')
         else:
             log.error(f"Unknown File Type for Syllabus External Link: {self._syllabus_external_link}")
             return False
