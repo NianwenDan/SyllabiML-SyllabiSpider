@@ -73,6 +73,9 @@ def main():
     # Save syllbus failed to download
     failed_syllbus = []
 
+    # Download and Export Start
+    log.warning("Downloading Start ...")
+
     left_counter = class_count
     for cls in class_lists:
         details = [TERM_LABEl]
