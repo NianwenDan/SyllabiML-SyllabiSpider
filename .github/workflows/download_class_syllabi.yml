@@ -1,0 +1,80 @@
+name: Download Class Syllabi and Associated Data
+run-name: Download ${{ github.event.inputs.school }} ${{ github.event.inputs.term }} ${{ github.event.inputs.subjectcode }} ${{ github.event.inputs.catalognbr }} Syllabi and Associated Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      school:
+        description: 'Enter the School'
+        required: true
+        default: ''
+      term:
+        description: 'Enter the Term'
+        required: true
+        default: ''
+      subjectcode:
+        description: 'Enter the Subject Code'
+        required: true
+        default: ''
+      catalognbr:
+        description: 'Enter the Catalog Number'
+        required: true
+        default: ''
+
+jobs:
+  run-scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Host information
+        run: |
+          echo "::group::Host information"
+          echo "Hostname: $(hostname)"
+          echo "IP: $(hostname -I)"
+          echo "::endgroup::"
+          echo "::group::Filesystem"
+          df -h
+          echo "::endgroup::"
+          echo "::group::Memory"
+          free -h
+          echo "::endgroup::"
+          echo "::group::CPU"
+          lscpu
+          echo "::endgroup::"
+    
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          ref: main  # Ensures you're pulling from the main branch
+
+      - name: Set up Python environment
+        run: |
+          cd src
+          pip install -r requirements.txt
+
+      - name: Generate config file
+        run: |
+          echo "[SCRAPE CONFIG]" > config.ini
+          echo "School = ${{ github.event.inputs.school }}" >> config.ini
+          echo "Term = ${{ github.event.inputs.term }}" >> config.ini
+          echo "SubjectCode = ${{ github.event.inputs.subjectcode }}" >> config.ini
+          echo "CatalogNbr = ${{ github.event.inputs.catalognbr }}" >> config.ini
+        working-directory: src
+
+      - name: Run the program
+        run: |
+          python3 main.py
+        working-directory: src
+
+      - name: Compress exports and logs into a tarball
+        run: |
+          pwd
+          ls -la
+          tar -czf output.tar.gz exports logs
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-action-scrape-output
+          path: output.tar.gz
+          retention-days: 3
