@@ -85,7 +85,7 @@ def main():
             syllbus = asu_services.SyllabusService(term_code=cls['TERMCODE'], class_number=cls['CLASSNBR'])
             syllbus_download_link = syllbus.get_syllabus_external_link()
             # Download syllbus
-            fn = f"{SCHOOL}_{TERM_LABEl.replace(' ', '')}_{cls['TERMCODE']}_{cls['CLASSNBR']}_{cls['SUBJECTNUMBER'].replace(' ', '')}"
+            fn = f"{SCHOOL}_{TERM_LABEl.replace(' ', '')}_{cls['TERMCODE']}_{cls['SUBJECTNUMBER'].replace(' ', '')}_{cls['CLASSNBR']}"
             if syllbus_download_link:
                 details[-1] = syllbus_download_link
                 syllbus.download_syllbus(filename=fn)
