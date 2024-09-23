@@ -65,6 +65,7 @@ class ClassesService:
         for c in all_classes:
             cls = {}
             cls['TERMCODE'] = c['CLAS']['STRM']
+            cls['ACADCAREER'] = c['CLAS']['ACADCAREER']
             cls['SUBJECTNUMBER'] = c['SUBJECTNUMBER']
             cls['CLASSNBR'] = c['CLAS']['CLASSNBR']
             cls['TITLE'] = c['CLAS']['TITLE']
