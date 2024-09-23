@@ -1,5 +1,6 @@
 import api.asu_api as asu_api
 from utils.my_logger import log
+from bs4 import BeautifulSoup
 
 class ClassesService:
     def __init__(self, term: str, subject: str, catalogNbr: str):
@@ -39,6 +40,14 @@ class ClassesService:
             self._all_classes.extend(next_page_data['classes'])
             self._classes_raw_data = next_page_data  # Update the raw data with the latest fetched data
     
+    def _clean_html_tags(self, text: str) -> str:
+        if text is None:
+            return None
+        soup = BeautifulSoup(text, "html.parser")
+        cleaned_text = soup.get_text()
+        cleaned_text = cleaned_text.strip() # strip any leading/trailing whitespace
+        return cleaned_text
+
     def is_class_exists(self) -> bool:
         return bool(self._total_classes_expected and self._total_classes_expected > 0)
     
@@ -56,6 +65,7 @@ class ClassesService:
         for c in all_classes:
             cls = {}
             cls['TERMCODE'] = c['CLAS']['STRM']
+            cls['ACADCAREER'] = c['CLAS']['ACADCAREER']
             cls['SUBJECTNUMBER'] = c['SUBJECTNUMBER']
             cls['CLASSNBR'] = c['CLAS']['CLASSNBR']
             cls['TITLE'] = c['CLAS']['TITLE']
@@ -65,11 +75,14 @@ class ClassesService:
                 cls['INSTRUCTORS'] = None
             cls['COMPONENT'] = c['CLAS']['DESCR2']
             if c['DAYLIST']:
-                cls['DAYS'] = ','.join(str(e) for e in c['DAYLIST'])
+                # Clean HTML from each day and filter out empty strings
+                cleaned_days = [self._clean_html_tags(str(e)) for e in c['DAYLIST']]
+                cleaned_days = [day for day in cleaned_days if day] # Remove empty days
+                cls['DAYS'] = ','.join(cleaned_days) if cleaned_days else None
             else:
                 cls['DAYS'] = None
-            cls['START'] = c['CLAS']['STARTTIME']
-            cls['END'] = c['CLAS']['ENDTIME']
+            cls['START'] = self._clean_html_tags(c['CLAS']['STARTTIME'])
+            cls['END'] = self._clean_html_tags(c['CLAS']['ENDTIME'])
             if c['LOCATIONBUILDING']:
                 cls['LOCATION'] = ','.join(d['NAME'] for d in c['LOCATIONBUILDING'])
             else:
