@@ -5,7 +5,7 @@ from config import configuration
 import sys
 
 
-__version__ = "2.0"
+__version__ = "2.2"
 
 
 def validate_and_find_term(term: str) -> (str):

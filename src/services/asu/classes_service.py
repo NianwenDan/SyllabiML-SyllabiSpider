@@ -34,8 +34,12 @@ class ClassesService:
     def _fetch_additional_pages(self) -> None:
         """fetching additional pages if necessary."""
         while len(self._all_classes) < self._total_classes_expected:
+            log.info(f'Total Number of Classes Expected: {self._total_classes_expected}')
+            log.info(f'Total Number of Classes Find: {len(self._all_classes)}')
+
             next_page_data = self._fetch_next_page()
-            if not next_page_data or 'classes' not in next_page_data:
+            if not next_page_data or 'classes' not in next_page_data or not next_page_data.get('classes'):
+                log.warning(f'Note that we expected total number of {self._total_classes_expected} classes, but only find {len(self._all_classes)}. This may caused by ASU Server issue or current program issue. Please verify...')
                 break
             self._all_classes.extend(next_page_data['classes'])
             self._classes_raw_data = next_page_data  # Update the raw data with the latest fetched data
