@@ -1,8 +1,47 @@
-# ML-SyllabusSpider
+## Supplementary materials
 
-This project automates the process of downloading ASU class search details and instructors' published syllabi.
+This folder contains the supplementary materials for:
 
-## Quick Start
+> Wang, Y., Ross, L., & Dan, N. *Course-Level Generative AI Policies and Student Outcomes: Evidence from Undergraduate Computer Science Syllabi.* Manuscript submitted for publication.
+
+👉 **File:** [Appendix.pdf](Appendix.pdf)
+
+### About the study
+
+We used a large language model, checked against human coding, to classify the AI policies in 1,156 undergraduate computer science syllabi. We then linked 254 course sections with a stated policy to 39,244 student-course observations. The results are associational and should not be read as causal.
+
+### What is in the supplement
+
+| Appendix | Contents                                                     |
+| -------- | ------------------------------------------------------------ |
+| A        | Syllabus collection, text extraction, classification prompt, policy codes, and validation against human coders |
+| B        | Descriptive statistics for courses, students, and instructors, and the enrollment model |
+| C        | Sensitivity analyses, including the course-title fixed-effects model |
+| D        | Interaction models by student demographic group              |
+| E        | Stata code and model output                                  |
+
+### AI policy codes
+
+| Code | Meaning                                   | Group in the analysis           |
+| ---- | ----------------------------------------- | ------------------------------- |
+| -1   | No information about AI or online sources | Excluded from the main analysis |
+| 0    | AI allowed without restrictions           | AI-permissive (Category 1)      |
+| 1    | AI allowed with restrictions              | AI-permissive (Category 1)      |
+| 2    | Online sources allowed; AI not mentioned  | AI-permissive (Category 2)      |
+| 3    | AI prohibited                             | AI-restrictive (Category 3)     |
+| 4    | All outside sources prohibited            | AI-restrictive (Category 4)     |
+
+### Data availability
+
+Student records are not shared here. They are protected under the Family Educational Rights and Privacy Act (FERPA) and a data-sharing agreement. The supplement reports aggregate results only.
+
+### Contact
+
+Yaxin Wang, University of Southern Mississippi: Yaxin.Wang@usm.edu
+
+---
+
+If you wish to run this automation, you may follow the steps below:
 
 ### 1. Install Python
 
