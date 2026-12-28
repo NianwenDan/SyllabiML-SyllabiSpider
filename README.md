@@ -39,7 +39,7 @@ Student records are not shared here. They are protected under the Family Educati
 
 Yaxin Wang, University of Southern Mississippi: Yaxin.Wang@usm.edu
 
----
+## Cross-Syllabus Web Scraping Procedure
 
 If you wish to run this automation, you may follow the steps below:
 
